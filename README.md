@@ -61,6 +61,15 @@ opencascade = { version = "0.2", default-features = false }
 
 NOTE: If you have installed `OCCT` manually you may need specify the path to it via the `DEP_OCCT_ROOT` environment variable. The specified root directory usually contains `include` and `lib` directories.
 
+#### OCCT 8
+
+`opencascade-sys` builds against a pre-installed OCCT 7.8 or 8.x (C++17). The
+`builtin` feature still compiles the bundled OCCT 7.8.1. To use OCCT 8, build or
+install it (e.g. from the `V8_0_2` tag of https://github.com/Open-Cascade-SAS/OCCT)
+and point `DEP_OCCT_ROOT` (or `CMAKE_PREFIX_PATH`) at the install:
+
+`DEP_OCCT_ROOT=/path/to/occt-8 cargo build --no-default-features`
+
 ## Run Examples
 
 * `cargo run --release --example bottle`

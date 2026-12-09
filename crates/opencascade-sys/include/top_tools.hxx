@@ -31,3 +31,9 @@ inline const TopoDS_Shape &TopTools_HSequenceOfShape_value(const Handle_TopTools
                                                            Standard_Integer index) {
   return handle->Value(index);
 }
+
+// `TopTools_ListOfShape::Size()` returns `Standard_Integer` in OCCT 7.8 and
+// `size_t` in OCCT 8; cxx needs one exact signature.
+inline int32_t TopTools_ListOfShape_Size(const TopTools_ListOfShape &list) {
+  return static_cast<int32_t>(list.Size());
+}

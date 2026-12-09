@@ -1,7 +1,8 @@
 /// Minimum compatible version of OpenCASCADE library (major, minor)
-///
-/// Pre-installed OpenCASCADE library will be checked for compatibility using semver rules.
 const OCCT_VERSION: (u8, u8) = (7, 8);
+
+/// Newest supported major version of OpenCASCADE (7.8+ and 8.x build).
+const OCCT_MAX_MAJOR: u8 = 8;
 
 /// The list of used OpenCASCADE libraries which needs to be linked with.
 const OCCT_LIBS: &[&str] = &[
@@ -114,7 +115,11 @@ fn main() {
 
     build
         .cpp(true)
-        .flag_if_supported("-std=c++11")
+        .flag_if_supported("-std=c++17")
+        // OCCT 8 marks the TopTools_*/TColStd_* collection typedef headers deprecated;
+        // the bindings still name those types, which exist in 7.8 and 8.x alike.
+        .define("OCCT_NO_DEPRECATED", None)
+        .flag_if_supported("-Wno-deprecated-declarations")
         .define("_USE_MATH_DEFINES", "TRUE")
         .include(occt_config.include_dir)
         .include("include")
@@ -179,7 +184,7 @@ impl OcctConfig {
         if let (Some(version_major), Some(version_minor), Some(include_dir), Some(library_dir)) =
             (version_major, version_minor, include_dir, library_dir)
         {
-            if version_major != OCCT_VERSION.0 || version_minor < OCCT_VERSION.1 {
+            if (version_major, version_minor) < OCCT_VERSION || version_major > OCCT_MAX_MAJOR {
                 #[cfg(feature = "builtin")]
                 panic!("Builtin OpenCASCADE library found but version is not met (found {}.{} but {}.{} required). Please fix OCCT_VERSION in build script of `opencascade-sys` crate or submodule OCCT in `occt-sys` crate.",
                        version_major, version_minor, OCCT_VERSION.0, OCCT_VERSION.1);
