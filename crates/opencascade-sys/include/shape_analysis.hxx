@@ -10,5 +10,10 @@
 inline void ShapeAnalysis_FreeBounds_ConnectEdgesToWires(Handle_TopTools_HSequenceOfShape &edges,
                                                          Standard_Real tolerance, Standard_Boolean shared,
                                                          Handle_TopTools_HSequenceOfShape &wires) {
+#if OCC_VERSION_MAJOR >= 8
+  // OCCT 8 returns the wires by value and takes `edges` by const reference.
+  wires = ShapeAnalysis_FreeBounds::ConnectEdgesToWires(edges, tolerance, shared);
+#else
   ShapeAnalysis_FreeBounds::ConnectEdgesToWires(edges, tolerance, shared, wires);
+#endif
 }

@@ -1,5 +1,34 @@
 pub use inner::*;
 
+/// `TopoDS::Edge(shape)` etc. OCCT 8 made `TopoDS` a namespace, so the casts go
+/// through free-function wrappers (see topo_ds.hxx); the call syntax stays.
+pub struct TopoDS;
+
+#[allow(non_snake_case)]
+impl TopoDS {
+    pub fn Vertex(shape: &TopoDS_Shape) -> &TopoDS_Vertex {
+        inner::TopoDS_cast_to_vertex(shape)
+    }
+    pub fn Edge(shape: &TopoDS_Shape) -> &TopoDS_Edge {
+        inner::TopoDS_cast_to_edge(shape)
+    }
+    pub fn Wire(shape: &TopoDS_Shape) -> &TopoDS_Wire {
+        inner::TopoDS_cast_to_wire(shape)
+    }
+    pub fn Face(shape: &TopoDS_Shape) -> &TopoDS_Face {
+        inner::TopoDS_cast_to_face(shape)
+    }
+    pub fn Shell(shape: &TopoDS_Shape) -> &TopoDS_Shell {
+        inner::TopoDS_cast_to_shell(shape)
+    }
+    pub fn Solid(shape: &TopoDS_Shape) -> &TopoDS_Solid {
+        inner::TopoDS_cast_to_solid(shape)
+    }
+    pub fn Compound(shape: &TopoDS_Shape) -> &TopoDS_Compound {
+        inner::TopoDS_cast_to_compound(shape)
+    }
+}
+
 #[cxx::bridge]
 mod inner {
     unsafe extern "C++" {
@@ -10,21 +39,13 @@ mod inner {
         type TopAbs_Orientation = crate::top_abs::TopAbs_Orientation;
         type TopTools_ListOfShape = crate::top_tools::TopTools_ListOfShape;
 
-        type TopoDS;
-        #[Self = "TopoDS"]
-        pub fn Vertex(shape: &TopoDS_Shape) -> &TopoDS_Vertex;
-        #[Self = "TopoDS"]
-        pub fn Edge(shape: &TopoDS_Shape) -> &TopoDS_Edge;
-        #[Self = "TopoDS"]
-        pub fn Wire(shape: &TopoDS_Shape) -> &TopoDS_Wire;
-        #[Self = "TopoDS"]
-        pub fn Face(shape: &TopoDS_Shape) -> &TopoDS_Face;
-        #[Self = "TopoDS"]
-        pub fn Shell(shape: &TopoDS_Shape) -> &TopoDS_Shell;
-        #[Self = "TopoDS"]
-        pub fn Solid(shape: &TopoDS_Shape) -> &TopoDS_Solid;
-        #[Self = "TopoDS"]
-        pub fn Compound(shape: &TopoDS_Shape) -> &TopoDS_Compound;
+        fn TopoDS_cast_to_vertex(shape: &TopoDS_Shape) -> &TopoDS_Vertex;
+        fn TopoDS_cast_to_edge(shape: &TopoDS_Shape) -> &TopoDS_Edge;
+        fn TopoDS_cast_to_wire(shape: &TopoDS_Shape) -> &TopoDS_Wire;
+        fn TopoDS_cast_to_face(shape: &TopoDS_Shape) -> &TopoDS_Face;
+        fn TopoDS_cast_to_shell(shape: &TopoDS_Shape) -> &TopoDS_Shell;
+        fn TopoDS_cast_to_solid(shape: &TopoDS_Shape) -> &TopoDS_Solid;
+        fn TopoDS_cast_to_compound(shape: &TopoDS_Shape) -> &TopoDS_Compound;
 
         type TopoDS_Vertex;
         #[cxx_name = "upcast_ref"]
